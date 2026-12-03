@@ -1,0 +1,30 @@
+// Flujo principal (un fotograma).  dot -Tpng -Gdpi=150 flujo_principal.dot -o flujo_principal.png
+digraph flujo {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=18, labelloc=t, nodesep=0.3, ranksep=0.32,
+         label="Flujo principal: bucle requestAnimationFrame\n\n", bgcolor=white];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10.5, fillcolor="#fde9cf", color="#1f2328", margin="0.18,0.07", width=4.6];
+  edge  [fontname="DejaVu Sans", fontsize=9, fontcolor="#57606a", arrowsize=0.7];
+  raf   [fillcolor="#eeeeee", label="requestAnimationFrame(now)"];
+  dt    [label="THREE.Timer.update(now) → dt = min(0,1 s, delta)\nRenderManager.adapt: resolución dinámica"];
+  st    [shape=diamond, width=2.2, fillcolor="#dbe9f6", label="estado"];
+  labf  [fillcolor="#e3f2e1", label="LabScreen.frame(dt): demo activa → RenderManager", width=3.2];
+  inp   [label="1. Entrada: InputManager (acciones, ratón) · pausa / reinicio"];
+  ply   [label="2. Jugador: PlayerController (mover, saltar, resistencia, colisión AABB)\nCameraController · ViewModel"];
+  intr  [label="3. Interacción: Raycaster desde el centro de pantalla → aviso [E] → MissionManager"];
+  cmb   [label="4. Combate: CombatSystem / Weapon (rayo, dispersión, retroceso, recarga)"];
+  zom   [label="5. Zombis: ZombieManager (percepción, flow field, ataque) · ZombieAnimator"];
+  srv   [label="6. Supervivencia y misión: Inventory · Pickups · WaveDirector · MissionManager"];
+  ani   [label="7. Animación: AnimationManager (AnimationMixer) · MissionView (uniforms del shader)"];
+  fx    [label="8. Efectos: partículas, decals (InstancedMesh), fogonazo · AudioManager"];
+  ren   [fillcolor="#f2e6f7", label="9. Render: descarte de zombis fuera de vista → escena (luces, sombras,\nniebla, tone mapping) → clearDepth → viewmodel (FOV 54°)"];
+  hud   [fillcolor="#dbe9f6", label="10. HUD: salud, resistencia, munición, objetivo, brújula, avisos"];
+  over  [shape=diamond, width=2.6, fillcolor="#dbe9f6", label="¿salud = 0 o extracción?"];
+  end   [fillcolor="#f6d5d5", label="Fin de partida: récords (localStorage) → pantalla de victoria o derrota", width=4.6];
+  raf -> dt -> st;
+  st -> labf [label=" lab"];
+  st -> inp [label=" playing"];
+  inp -> ply -> intr -> cmb -> zom -> srv -> ani -> fx -> ren -> hud -> over;
+  over -> end [label=" sí"];
+  over -> raf [label=" no: siguiente fotograma", constraint=false];
+  labf -> raf [constraint=false];
+}

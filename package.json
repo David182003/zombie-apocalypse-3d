@@ -1,0 +1,17 @@
+{
+  "name": "zombie-apocalypse-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZOMBIE APOCALYPSE 3D - videojuego FPS web (Three.js / WebGL 2)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open",
+    "build": "vite build",
+    "preview": "vite preview --open",
+    "test": "node --test tests/logic.test.mjs",
+    "test:browser": "python tests/browser_test.py"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}

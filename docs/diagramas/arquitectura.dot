@@ -1,0 +1,52 @@
+// Arquitectura de la versión web (módulos reales de src/).  dot -Tpng -Gdpi=150 arquitectura_web.dot -o arquitectura_web.png
+digraph arquitectura {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=18, labelloc=t, nodesep=0.3, ranksep=0.5, newrank=true,
+         label="ZOMBIE APOCALYPSE 3D (web) — arquitectura de módulos\n\n", bgcolor=white];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, color="#1f2328", penwidth=1.1, margin="0.16,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#1f2328", fontcolor="#57606a", arrowsize=0.7];
+
+  browser [fillcolor="#eeeeee", label=<<b>Navegador</b><br/><font point-size="9">teclado · ratón · Pointer Lock<br/>WebGL 2 · Web Audio · localStorage</font>>];
+  main    [fillcolor="#fde9cf", label=<<b>main.js</b><br/><font point-size="9">arranque · carga con progreso<br/>requestAnimationFrame + THREE.Timer (deltaTime)</font>>];
+  gm      [fillcolor="#f9c98a", label=<<b>GameManager</b><br/><font point-size="9">estados · update(dt) · render()<br/>coordina todos los sistemas</font>>];
+  ui      [fillcolor="#dbe9f6", label=<<b>UIManager · HUD</b><br/><font point-size="9">menús, transiciones, pausa, victoria/derrota<br/>HUD: salud, recursos, objetivo, brújula, avisos</font>>];
+  lab     [fillcolor="#dbe9f6", label=<<b>LabScreen</b><br/><font point-size="9">RasterizationDemo · MorphingDemo<br/>TransformDemo (MVP)</font>>];
+
+  subgraph cluster_core { label="core/"; fontsize=11; style="rounded,dashed"; color="#8c959f";
+    input [fillcolor="#e3f2e1", label=<<b>InputManager</b><br/><font point-size="9">teclas → acciones</font>>];
+    res   [fillcolor="#e3f2e1", label=<<b>ResourceManager</b><br/><font point-size="9">GLTFLoader · JSON · errores</font>>];
+    audio [fillcolor="#e3f2e1", label=<<b>AudioManager</b><br/><font point-size="9">2D y posicional · volumen</font>>];
+    render[fillcolor="#e3f2e1", label=<<b>RenderManager</b><br/><font point-size="9">WebGLRenderer · tone mapping<br/>sRGB · calidad · 2 pasadas</font>>];
+  }
+  subgraph cluster_game { label="Jugabilidad"; fontsize=11; style="rounded,dashed"; color="#8c959f";
+    player [fillcolor="#fff4c2", label=<<b>Player</b><br/><font point-size="9">PlayerController · CameraController<br/>ViewModel (brazos + arma)</font>>];
+    combat [fillcolor="#fff4c2", label=<<b>CombatSystem</b><br/><font point-size="9">Weapon · disparo por rayo</font>>];
+    zm     [fillcolor="#fff4c2", label=<<b>ZombieManager</b><br/><font point-size="9">IA (flow field) · daño · oleadas</font>>];
+    zanim  [fillcolor="#fff4c2", label=<<b>ZombieAnimator</b><br/><font point-size="9">animación procedural de huesos</font>>];
+    mission[fillcolor="#fff4c2", label=<<b>MissionManager · MissionView</b><br/><font point-size="9">baterías → radio → defensa → extracción<br/>interacción (Raycaster) · baliza GLSL</font>>];
+    gp     [fillcolor="#fff4c2", label=<<b>Inventory · Pickups · WaveDirector · Records</b>>];
+  }
+  subgraph cluster_world { label="Escena"; fontsize=11; style="rounded,dashed"; color="#8c959f";
+    scene  [fillcolor="#f2e6f7", label=<<b>World (Scene)</b><br/><font point-size="9">ciudad GLB · luces Hemisphere/Directional<br/>Point/Spot · FogExp2 · cielo GLSL</font>>];
+    coll   [fillcolor="#f2e6f7", label=<<b>CollisionSystem · NavGrid</b><br/><font point-size="9">AABB · raycast · Dijkstra</font>>];
+    anim   [fillcolor="#f2e6f7", label=<<b>AnimationManager</b><br/><font point-size="9">AnimationClip + AnimationMixer</font>>];
+    fx     [fillcolor="#f2e6f7", label=<<b>Effects · StaticMerge</b><br/><font point-size="9">decals InstancedMesh · partículas GLSL<br/>fogonazo · fusión de mallas por material</font>>];
+  }
+  assets [fillcolor="#eeeeee", label=<<b>Recursos</b><br/><font point-size="9">assets/world (ciudad) · assets/models/*.glb<br/>assets/audio/*.wav · lib/three (r187, MIT)</font>>];
+
+  browser -> main [label=" eventos"];
+  browser -> input [style=dashed];
+  main -> res [label=" carga"];
+  res -> assets [style=dashed];
+  main -> gm [label=" frame(dt)"];
+  main -> ui; main -> lab [label=" estado lab"];
+  gm -> input; gm -> player; gm -> combat; gm -> zm; gm -> mission; gm -> gp;
+  gm -> ui [label=" datos HUD"];
+  gm -> render [label=" render()"];
+  zm -> zanim;
+  combat -> zm [label=" impactos"];
+  combat -> coll; player -> coll; zm -> coll;
+  mission -> anim; gp -> anim;
+  combat -> fx; gm -> audio;
+  render -> scene;
+  lab -> render;
+}

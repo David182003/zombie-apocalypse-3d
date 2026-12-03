@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZOMBIE APOCALYPSE 3D</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Modo sin compilación: Three.js incluido en lib/three. Con Vite, vite.config.js apunta 'three' a la misma carpeta. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./lib/three/build/three.module.js",
+        "three/addons/": "./lib/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- HUD: lo actualiza src/ui/HUD.js -->
+  <div id="hud" class="hidden">
+    <div id="vignette"></div>
+    <div id="crosshair"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="c"></i></div>
+    <div id="hitmarker"></div>
+    <div id="interact" class="hidden"></div>
+    <div id="compass" class="hidden"><div id="compass-arrow">▲</div><div id="compass-dist">0 m</div></div>
+    <div class="panel" id="status">
+      <div class="row"><span>SALUD</span><b id="hp-val">100</b></div>
+      <div class="bar"><div id="hp-bar"></div></div>
+      <div class="row"><span>RESISTENCIA</span></div>
+      <div class="bar"><div id="st-bar"></div></div>
+      <div class="row accent"><span>PUNTOS <b id="score">0</b></span><span>BAJAS <b id="kills">0</b></span></div>
+      <div class="row" id="medkits">+ BOTIQUINES <b id="med-val">1/3</b> [H]</div>
+    </div>
+    <div class="panel" id="objective">
+      <div class="accent" id="obj-title">OBJETIVO</div>
+      <div id="obj-text"></div>
+      <div id="obj-steps"></div>
+    </div>
+    <div class="panel" id="wave">
+      <div class="accent" id="wave-title">OLEADA 1</div>
+      <div id="wave-sub">Busca munición y botiquines</div>
+    </div>
+    <div class="panel" id="ammo">
+      <div><b id="ammo-mag">30</b><span id="ammo-res"> / 90</span></div>
+      <div class="accent" id="ammo-mode">AUTO</div>
+      <div class="bar thin"><div id="mag-bar"></div></div>
+      <div id="reload-hint" class="hidden">R: RECARGAR</div>
+      <div id="torch">LINTERNA [L] ○</div>
+    </div>
+    <div id="banner" class="hidden"><div id="banner-title">PREPÁRATE</div><div id="banner-sub"></div></div>
+    <div id="notices"></div>
+    <div id="heal" class="hidden"><span>CURANDO</span><div class="bar"><div id="heal-bar"></div></div></div>
+    <div id="fps" class="hidden"></div>
+  </div>
+
+  <!-- Pantallas (las muestra src/ui/UIManager.js con transición) -->
+  <div id="loading" class="screen visible">
+    <h1>ZOMBIE APOCALYPSE <span>3D</span></h1>
+    <p id="load-text">Cargando la ciudad…</p>
+    <div class="bar wide"><div id="load-bar" style="width:0"></div></div>
+  </div>
+
+  <div id="menu" class="screen hidden">
+    <h1 class="title-anim">ZOMBIE APOCALYPSE <span>3D</span></h1>
+    <p class="tagline">Recupera las baterías, pide rescate por radio y sobrevive hasta la extracción.</p>
+    <div class="menu-main">
+      <button id="btn-play" class="primary">NUEVA PARTIDA</button>
+      <button data-panel="panel-instr">INSTRUCCIONES</button>
+      <button data-panel="panel-config">CONFIGURACIÓN</button>
+      <button id="btn-lab">LABORATORIO GRÁFICO</button>
+      <button data-panel="panel-credits">CRÉDITOS</button>
+    </div>
+    <p class="records" id="menu-records"></p>
+
+    <div class="menu-panel hidden" id="panel-instr">
+      <h3>CÓMO SE JUEGA</h3>
+      <ol class="steps">
+        <li>Sigue la <b>brújula</b> (arriba al centro) y recoge <b>3 baterías</b> repartidas por la ciudad: mírala de cerca y pulsa <b>E</b>.</li>
+        <li>Vuelve a la <b>radio de campaña</b> junto a la salida y pide rescate con <b>E</b>.</li>
+        <li><b>Resiste 90 s</b> hasta que llegue el helicóptero.</li>
+        <li>Corre a la <b>baliza roja</b> de extracción. Si tu salud llega a 0, pierdes.</li>
+      </ol>
+      <p>Los zombis llegan en oleadas cada vez más numerosas. Entre oleadas recoge <b>munición</b> y <b>botiquines</b>
+        (pasando por encima). Un disparo a la cabeza mata siempre.</p>
+      <table class="controls">
+        <tr><td>W A S D</td><td>Moverse</td><td>Ratón</td><td>Mirar</td></tr>
+        <tr><td>Shift</td><td>Correr (gasta resistencia)</td><td>Espacio</td><td>Saltar</td></tr>
+        <tr><td>C / Ctrl</td><td>Agacharse</td><td>Clic izq.</td><td>Disparar</td></tr>
+        <tr><td>Clic der.</td><td>Apuntar</td><td>R / B</td><td>Recargar / modo de disparo</td></tr>
+        <tr><td>E</td><td>Interactuar</td><td>H</td><td>Usar botiquín</td></tr>
+        <tr><td>L</td><td>Linterna</td><td>Esc / P</td><td>Pausa</td></tr>
+        <tr><td>F</td><td>Mostrar FPS</td><td>Enter</td><td>Jugar otra vez</td></tr>
+      </table>
+      <button class="back">VOLVER</button>
+    </div>
+
+    <div class="menu-panel hidden" id="panel-config">
+      <h3>CONFIGURACIÓN</h3>
+      <div class="options">
+        <label>Calidad gráfica
+          <select id="opt-quality">
+            <option value="high">Alta (sombras suaves 2048 px)</option>
+            <option value="medium" selected>Media (sombras 1024 px)</option>
+            <option value="low">Baja (sin sombras ni antialiasing, 75 % de resolución)</option>
+          </select>
+          <small>Se aplica al recargar la página.</small>
+        </label>
+        <label>Sensibilidad del ratón <input id="opt-sens" type="range" min="0.03" max="0.4" step="0.01" value="0.1"></label>
+        <label>Volumen <input id="opt-volume" type="range" min="0" max="1" step="0.05" value="0.9"></label>
+        <label>Resolución dinámica <input id="opt-dynres" type="checkbox" checked><small>Baja la resolución si caen los FPS</small></label>
+      </div>
+      <button class="back">VOLVER</button>
+    </div>
+
+    <div class="menu-panel hidden" id="panel-credits">
+      <h3>CRÉDITOS</h3>
+      <p>Proyecto final del curso <b>Computación Gráfica y Visual</b> · UPN · 2026-2</p>
+      <p class="muted">Integrantes: [completar]</p>
+      <table class="credits">
+        <tr><td>Zombis y brazos</td><td>Microsoft Rocketbox Avatar Library — licencia MIT (modificados)</td></tr>
+        <tr><td>Fusil M4A1</td><td>«M4A1» por TORI106 (Sketchfab) — CC BY 4.0 (reorientado y escalado)</td></tr>
+        <tr><td>Motor de render</td><td>Three.js r187 — licencia MIT</td></tr>
+        <tr><td>Ciudad, texturas, sonidos, objetos</td><td>Creación propia del proyecto (generados por código)</td></tr>
+      </table>
+      <button class="back">VOLVER</button>
+    </div>
+  </div>
+
+  <div id="pause" class="screen hidden">
+    <h2>PAUSA</h2>
+    <button id="btn-resume" class="primary">CONTINUAR</button>
+    <button id="btn-restart">REINICIAR PARTIDA</button>
+    <button id="btn-menu">MENÚ PRINCIPAL</button>
+  </div>
+
+  <div id="end" class="screen hidden">
+    <h2 id="end-title">HAS MUERTO</h2>
+    <table id="end-stats"></table>
+    <button id="btn-again" class="primary">JUGAR OTRA VEZ</button>
+    <button id="btn-end-menu">MENÚ PRINCIPAL</button>
+  </div>
+
+  <div id="lab" class="screen hidden">
+    <div class="lab-bar">
+      <b>LABORATORIO GRÁFICO</b>
+      <button data-tab="raster" class="active">Rasterización</button>
+      <button data-tab="morph">Morphing</button>
+      <button data-tab="mvp">Transformaciones y MVP</button>
+      <button id="btn-lab-back">VOLVER AL MENÚ</button>
+    </div>
+    <div class="lab-panel" id="lab-raster">
+      <canvas class="raster-canvas"></canvas>
+      <div class="lab-side">
+        <label>Algoritmo de línea
+          <select name="line-alg"><option value="bresenham">Bresenham (enteros)</option><option value="dda">DDA (coma flotante)</option></select></label>
+        <label>Radio del círculo <input name="radius" type="range" min="1" max="14" step="1" value="9"></label>
+        <label class="chk"><input name="show-px" type="checkbox" checked> Píxeles del algoritmo</label>
+        <label class="chk"><input name="show-lib" type="checkbox" checked> Trazo de la librería (Canvas 2D)</label>
+        <p class="muted">Arrastra los puntos A, B y C.</p>
+        <div class="raster-info"></div>
+      </div>
+    </div>
+    <div class="lab-panel hidden" id="lab-morph">
+      <div class="lab-side">
+        <label>Transición
+          <select name="morph-mode"><option value="cube-sphere">Cubo → Esfera</option><option value="sphere-spiky">Esfera → Erizo</option></select></label>
+        <label>Parámetro t <input name="morph-t" type="range" min="0" max="1" step="0.01" value="0"></label>
+        <label class="chk"><input name="morph-anim" type="checkbox" checked> Animar (ida y vuelta)</label>
+        <label class="chk"><input name="morph-wire" type="checkbox"> Ver malla</label>
+        <div class="morph-info"></div>
+      </div>
+    </div>
+    <div class="lab-panel hidden" id="lab-mvp">
+      <div class="mvp-marker"></div>
+      <div class="lab-side">
+        <label>Traslación X <input name="mvp-tx" type="range" min="-3" max="3" step="0.05" value="0"></label>
+        <label>Traslación Z <input name="mvp-tz" type="range" min="-3" max="3" step="0.05" value="0"></label>
+        <label>Rotación Y (°) <input name="mvp-ry" type="range" min="-180" max="180" step="1" value="25"></label>
+        <label>Escala <input name="mvp-sc" type="range" min="0.4" max="1.6" step="0.01" value="1"></label>
+        <label>Órbita de la cámara (°) <input name="mvp-orbit" type="range" min="-180" max="180" step="1" value="20"></label>
+        <pre class="mvp-info"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div id="error" class="screen hidden"><h2>No se pudo iniciar el juego</h2><p id="error-text"></p></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

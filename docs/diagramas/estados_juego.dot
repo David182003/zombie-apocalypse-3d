@@ -1,0 +1,31 @@
+// Diagrama de estados.  dot -Tpng -Gdpi=150 estados_juego.dot -o estados_juego.png
+digraph estados {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=18, labelloc=t, nodesep=0.5, ranksep=0.7,
+         label="Estados del juego (GameManager.state y pantallas de UIManager)\n\n", bgcolor=white];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, fillcolor="#dbe9f6", color="#1f2328", margin="0.2,0.1"];
+  edge  [fontname="DejaVu Sans", fontsize=9, fontcolor="#57606a", arrowsize=0.7];
+  start [shape=circle, label="", width=0.25, style=filled, fillcolor="#1f2328"];
+  loading [label=<<b>Carga</b><br/><font point-size="9">barra de progreso</font>>];
+  error   [fillcolor="#f6d5d5", label=<<b>Error</b><br/><font point-size="9">mensaje y causa</font>>];
+  menu    [label=<<b>Menú</b><br/><font point-size="9">instrucciones · configuración · créditos</font>>];
+  lab     [fillcolor="#e3f2e1", label=<<b>Laboratorio</b><br/><font point-size="9">rasterización · morphing · MVP</font>>];
+  playing [fillcolor="#fde9cf", label=<<b>Jugando</b><br/><font point-size="9">misión: baterías → radio →<br/>defensa → extracción</font>>];
+  paused  [label=<<b>Pausa</b>>];
+  victory [fillcolor="#e3f2e1", label=<<b>Victoria</b><br/><font point-size="9">HAS ESCAPADO</font>>];
+  defeat  [fillcolor="#f6d5d5", label=<<b>Derrota</b><br/><font point-size="9">HAS MUERTO</font>>];
+  start -> loading;
+  loading -> menu [label=" recursos listos"];
+  loading -> error [label=" fallo de carga / sin WebGL 2"];
+  menu -> playing [label=" Nueva partida (fundido)"];
+  menu -> lab [label=" Laboratorio"];
+  lab -> menu [label=" Volver"];
+  playing -> paused [label=" Esc / P"];
+  paused -> playing [label=" Continuar"];
+  paused -> playing [label=" Reiniciar"];
+  paused -> menu [label=" Menú principal"];
+  playing -> victory [label=" llega a la zona de extracción"];
+  playing -> defeat [label=" salud = 0"];
+  victory -> playing [label=" Jugar otra vez / Enter"];
+  defeat -> playing [label=" Jugar otra vez / Enter"];
+  victory -> menu; defeat -> menu;
+}

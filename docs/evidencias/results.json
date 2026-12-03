@@ -1,0 +1,266 @@
+{
+  "navegador": "Chromium 158.0.8127.88 (headless)",
+  "erroresConsola": [],
+  "casos": [
+    {
+      "id": "P-01",
+      "caso": "Inicio del juego",
+      "esperado": "La ciudad, 6 zombis, el arma, 16 objetos, 3 baterías, la radio y el objetivo cargan sin errores",
+      "pasa": true,
+      "detalle": {
+        "variants": 6,
+        "pickups": 16,
+        "mission": "battery,battery,battery,radio",
+        "objective": "RECUPERA LAS BATERÍAS"
+      }
+    },
+    {
+      "id": "P-02",
+      "caso": "Moverse y correr (W, Shift)",
+      "esperado": "Caminar ≈ 4 m/s; correr más rápido y gasta resistencia",
+      "pasa": true,
+      "detalle": {
+        "walk": 4.04,
+        "run": 6.93,
+        "stamina": 80
+      }
+    },
+    {
+      "id": "P-03",
+      "caso": "Disparo al torso y a la cabeza",
+      "esperado": "Torso: −34 de salud y sigue vivo; cabeza: muere siempre",
+      "pasa": true,
+      "detalle": {
+        "torsoDamage": 34,
+        "headKill": true,
+        "points": 150
+      }
+    },
+    {
+      "id": "P-04",
+      "caso": "Recoger munición",
+      "esperado": "Al pasar por encima: +60 balas, la caja desaparece y aparece el aviso",
+      "pasa": true,
+      "detalle": {
+        "reserve": 90,
+        "notice": "+60 balas"
+      }
+    },
+    {
+      "id": "P-05",
+      "caso": "Usar botiquín (H)",
+      "esperado": "Cura de forma progresiva (+50 en 1,4 s) y gasta un botiquín",
+      "pasa": true,
+      "detalle": {
+        "before": 40,
+        "midway": 62
+      }
+    },
+    {
+      "id": "P-06",
+      "caso": "Ataque de un zombi",
+      "esperado": "Un zombi a 1 m ataca y baja la salud; viñeta roja",
+      "pasa": true,
+      "detalle": {
+        "before": 90,
+        "after": 74,
+        "seconds": 0.5
+      }
+    },
+    {
+      "id": "P-07",
+      "caso": "Caso límite: cargador vacío",
+      "esperado": "Clic seco y recarga automática; con la reserva llena no se recoge munición",
+      "pasa": true,
+      "detalle": {
+        "reloading": true,
+        "ammo": 30,
+        "boxesKept": true
+      }
+    },
+    {
+      "id": "P-08",
+      "caso": "Pausa (Esc / P)",
+      "esperado": "La partida se detiene y aparece el menú de pausa",
+      "pasa": true,
+      "detalle": {
+        "state": "paused"
+      }
+    },
+    {
+      "id": "P-09",
+      "caso": "Muerte y fin de partida",
+      "esperado": "Pantalla HAS MUERTO con estadísticas; récord guardado en localStorage",
+      "pasa": true,
+      "detalle": {
+        "title": "HAS MUERTO",
+        "games": 1
+      }
+    },
+    {
+      "id": "P-10",
+      "caso": "Reinicio de la partida",
+      "esperado": "Jugar otra vez deja salud, puntos, munición y misión como al principio",
+      "pasa": true,
+      "detalle": {
+        "health": 100,
+        "points": 0,
+        "stage": "batteries"
+      }
+    },
+    {
+      "id": "P-11",
+      "caso": "Interactuar: recoger una batería (E)",
+      "esperado": "Al mirarla a < 2,6 m aparece «[E] Recoger batería»; con E se recoge (+250) y desaparece",
+      "pasa": true,
+      "detalle": {
+        "prompt": "Recoger batería",
+        "collected": 1,
+        "points": 250
+      }
+    },
+    {
+      "id": "P-12",
+      "caso": "Radio y defensa",
+      "esperado": "Con las 3 baterías la radio pide el rescate; empieza la cuenta atrás (hold = 3 s en la prueba)",
+      "pasa": true,
+      "detalle": {
+        "afterBatteries": "radio",
+        "prompt": "Pedir rescate por radio",
+        "stage": "hold"
+      }
+    },
+    {
+      "id": "P-13",
+      "caso": "Extracción y victoria",
+      "esperado": "Al terminar la defensa se activa la baliza; en la zona: HAS ESCAPADO",
+      "pasa": true,
+      "detalle": {
+        "stage": "extract",
+        "beacon": 0.69,
+        "points": 6250,
+        "title": "HAS ESCAPADO"
+      }
+    },
+    {
+      "id": "P-14",
+      "caso": "Linterna (L)",
+      "esperado": "L enciende y apaga el SpotLight que sigue a la cámara (apagada sale de la escena)",
+      "pasa": true,
+      "detalle": {
+        "before": false,
+        "on": true,
+        "off": false
+      }
+    },
+    {
+      "id": "P-15",
+      "caso": "Laboratorio: rasterización",
+      "esperado": "Bresenham: píxeles = max(|Δx|,|Δy|)+1, extremos incluidos, error ≤ 0,5 px; círculo de punto medio con error ≤ 0,5 px",
+      "pasa": true,
+      "detalle": {
+        "pixels": 23,
+        "expected": 23,
+        "lineError": 0.352,
+        "circleError": 0.456,
+        "circlePixels": 52,
+        "differentFromDDA": 0
+      }
+    },
+    {
+      "id": "P-16",
+      "caso": "Laboratorio: morphing",
+      "esperado": "Con t fijo, las influencias de los morph targets valen los pesos esperados en los dos modos",
+      "pasa": true,
+      "detalle": {
+        "cubeSphere025": [
+          0.25,
+          0
+        ],
+        "cubeSphere1": [
+          1,
+          0
+        ],
+        "sphereSpiky06": [
+          0.4,
+          0.6
+        ]
+      }
+    },
+    {
+      "id": "P-17",
+      "caso": "Laboratorio: transformaciones y MVP",
+      "esperado": "El píxel calculado a mano (P·V·M + viewport) coincide con Vector3.project de Three.js (< 0,5 px)",
+      "pasa": true,
+      "detalle": {
+        "manual": [
+          761.7,
+          219.2
+        ],
+        "three": [
+          761.7,
+          219.2
+        ],
+        "errorPx": 0
+      }
+    },
+    {
+      "id": "P-18",
+      "caso": "Rendimiento de la lógica",
+      "esperado": "Con 22 zombis la lógica (IA, animación, física) cuesta < 4 ms por fotograma",
+      "pasa": true,
+      "detalle": {
+        "zombies": 22,
+        "msPerFrame": 0.58
+      }
+    },
+    {
+      "id": "P-19",
+      "caso": "Menú y transiciones",
+      "esperado": "Instrucciones, configuración y créditos se abren; al jugar, el menú se funde y aparece el HUD",
+      "pasa": true,
+      "detalle": {
+        "panels": {
+          "panel-instr": true,
+          "panel-config": true,
+          "panel-credits": true
+        },
+        "menuOcultoTras0_6s": true,
+        "hudVisible": true,
+        "fundidoEnCurso": true
+      }
+    },
+    {
+      "id": "P-20",
+      "caso": "Adaptación a resoluciones",
+      "esperado": "1920×1080, 1280×720 y 1024×768: lienzo a pantalla completa y HUD dentro de la pantalla sin solaparse",
+      "pasa": true,
+      "detalle": {
+        "1920x1080": {
+          "canvas": [
+            1920,
+            1080
+          ],
+          "inside": true,
+          "overlap": false
+        },
+        "1280x720": {
+          "canvas": [
+            1280,
+            720
+          ],
+          "inside": true,
+          "overlap": false
+        },
+        "1024x768": {
+          "canvas": [
+            1024,
+            768
+          ],
+          "inside": true,
+          "overlap": false
+        }
+      }
+    }
+  ]
+}

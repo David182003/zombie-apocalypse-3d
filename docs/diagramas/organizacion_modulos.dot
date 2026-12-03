@@ -1,0 +1,27 @@
+// Organización del repositorio.  dot -Tpng -Gdpi=150 organizacion_modulos.dot -o organizacion_modulos.png
+digraph org {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=18, labelloc=t, nodesep=0.12, ranksep=0.45,
+         label="Organización del repositorio\n\n", bgcolor=white];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=10, color="#1f2328", fillcolor="#ffffff", margin="0.12,0.05"];
+  edge  [arrowsize=0.5, color="#8c959f"];
+  repo [fillcolor="#f9c98a", label=<<b>zombie-apocalypse-3d/</b>>];
+  idx [label="index.html · css/style.css"];
+  cfg [label="package.json · vite.config.js · .github/workflows/deploy.yml · jugar.bat"];
+  lib [fillcolor="#eeeeee", label="lib/three (Three.js r187 + addons, MIT)"];
+  ast [fillcolor="#eeeeee", label="assets/ models (GLB) · audio (WAV) · world (ciudad)"];
+  tst [fillcolor="#e3f2e1", label="tests/ logic.test.mjs · browser_test.py"];
+  doc [fillcolor="#eeeeee", label="docs/ documento · diagramas · evidencias"];
+  src [fillcolor="#fde9cf", label=<<b>src/</b> · main.js>];
+  repo -> {idx cfg lib ast tst doc src};
+  core [fillcolor="#dbe9f6", label=<<b>core/</b> GameManager · InputManager · AudioManager<br/>RenderManager · ResourceManager · rng>];
+  pl   [fillcolor="#dbe9f6", label=<<b>player/</b> PlayerController · CameraController · ViewModel>];
+  cb   [fillcolor="#dbe9f6", label=<<b>combat/</b> Weapon · CombatSystem>];
+  zb   [fillcolor="#dbe9f6", label=<<b>zombies/</b> ZombieManager · ZombieAnimator>];
+  wd   [fillcolor="#dbe9f6", label=<<b>world/</b> World · CollisionSystem · NavGrid>];
+  gp   [fillcolor="#dbe9f6", label=<<b>gameplay/</b> MissionManager · MissionView · Inventory<br/>Pickups · PickupView · WaveDirector · Records>];
+  sy   [fillcolor="#dbe9f6", label=<<b>systems/</b> AnimationManager · StaticMerge>];
+  gr   [fillcolor="#dbe9f6", label=<<b>graphics/</b> raster · RasterizationDemo · MorphingDemo<br/>TransformDemo · shaders/ (sky, particle, beacon)>];
+  uim  [fillcolor="#dbe9f6", label=<<b>ui/</b> UIManager · HUD · LabScreen>];
+  fxn  [fillcolor="#dbe9f6", label=<<b>fx/</b> Effects (Decals, Particles, MuzzleFlash)>];
+  src -> {core pl cb zb wd gp sy gr uim fxn};
+}
